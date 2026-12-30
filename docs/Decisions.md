@@ -1,4 +1,4 @@
-﻿# Decisions
+# Decisions
 
 [Home](Home.md)
 
@@ -23,3 +23,41 @@ Elias prefers Rust and chose Tauri with Svelte after comparing UI options. Svelt
 - **[Blood](https://github.com/anomalyco/blood)** was considered as an alternative to Rust. Native compilation and compile-time checks looked promising. At review time the project described itself as pre-alpha with ownership checker gaps and no compatibility guarantee before 1.0. We found no established mobile or Tauri workflow or measured advantage for this app. Keep Rust.
 
 If a frontend comparison becomes useful, use equivalent screens and data on the same phone and follow the [benchmark process](Collaboration.md). No prototype was requested.
+
+## 004 · Use Svelte 5 directly with Vite
+
+The Tauri starter included SvelteKit and its static adapter. The initial screen needs neither routing nor server rendering. npm audit also reported three findings in that dependency tree. Removing SvelteKit left a single client entry point in src/main.ts and a static build for Tauri. Revisit routing when the screen flow is known.
+
+## 005 · Name the app LazyCook
+
+Elias chose LazyCook for the idea of letting the app decide what to cook. The name does not restrict the collection to quick recipes.
+
+| Where | Name |
+| --- | --- |
+| App, window and page title | LazyCook |
+| GitHub repository | [EliasPatscheider/LazyCook](https://github.com/EliasPatscheider/LazyCook) |
+| npm and Cargo packages | lazycook |
+| Rust library | lazycook_lib |
+| Tauri application identifier | com.eliaspatscheider.lazycook |
+
+The identifier is set in src-tauri/tauri.conf.json ahead of Android initialization. The name has not been checked for trademark or store availability.
+
+## 006 · Keep the prototype usable in the browser and on Android
+
+Share the TypeScript recipe logic between Vite and Tauri. Use versioned localStorage so a phone can try the same workflow over Wi-Fi before native setup. Preserve an intentionally empty list and block writes when stored data cannot be parsed. Each save serializes the collection synchronously. Storage quotas and large writes limit this approach. Revisit Rust and SQLite before relying on the collection for long-term storage.
+
+Use Node tests for recipe behavior and deployment commands, then Playwright for touch interactions against the built app. Keep Playwright out of runtime dependencies. Run the same checks locally and in GitHub Actions.
+
+## 007 · Move recipe logic and persistence to Rust
+
+Supersedes decision 006. Elias requested the original Rust architecture after trying the Android prototype. Keep Svelte and TypeScript for UI state, forms and transport. Use a Tauri command with typed Rust requests. Run SQLite work on a blocking worker with a shared connection guarded by a mutex. Bundle SQLite with rusqlite for consistent Android and Windows behavior.
+
+Use a versioned transaction to import the original localStorage value once. Keep it intact even after success. Preserve order, IDs and favorites. Each edit updates a single row. Rust holds list metadata and normalized search text in memory, so memory grows with the collection. Return compact rows for the requested list range and fetch instructions on demand. Rerolls exclude the current ID when other matches exist.
+
+Keep development and installed data separate. Browser previews use isolated temporary databases through a Vite-only helper. This lets Playwright exercise the same Rust logic without access to app files. The installed app works offline.
+
+## 008 · Use the sleeping pot and Tomato palette
+
+Elias selected the sleeping pot over a chef hat with dice dots and a frying pan with an egg. The tilted lid and closed eyes convey the LazyCook name at small sizes. After comparing Apricot, Sage, Tomato, Saffron and Basil in both modes, Elias preferred Tomato. It replaces the original lime accent. Use a deeper red on light surfaces and lighter coral on dark surfaces for readable contrast.
+
+The app follows the system theme. The standard launcher icon stays red and cream. Android can tint the monochrome layer. See [Design](Design.md) for the exact colors and previews.

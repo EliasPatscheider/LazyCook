@@ -1,0 +1,6 @@
+{
+  "default": "sleepy-pot.svg",
+  "bg_color": "#b42e2d",
+  "android_fg": "foreground.svg",
+  "android_monochrome": "foreground.svg"
+}

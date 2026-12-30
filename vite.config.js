@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { preview } from "./scripts/preview.mjs";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
@@ -8,7 +9,7 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(() => ({
   publicDir: "static",
   build: { outDir: "build" },
-  plugins: [svelte()],
+  plugins: [svelte(), preview],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

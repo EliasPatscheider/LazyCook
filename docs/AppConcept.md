@@ -10,20 +10,20 @@ Responsiveness is the highest priority. Start with a clean interface, no animati
 
 ## Ideas to explore
 
-The first sketch put search, an add button and a prominent random recipe action above a compact list. Rows showed the recipe name, cooking time, cuisine and a favorite toggle. All, Favorites and Recent were possible views. A black background, one accent color, clear typography and simple separators were suggested. These details remain open.
+The prototype has a compact list with search, an add button, random selection and All and Favorites views. The [current design](Design.md) supports light and dark mode. A Recent view and a manual theme selector remain open ideas.
 
 Photos, recipe imports, sharing, serving adjustments, timers, notifications, widgets, biometrics and synchronization are examples of possible integrations or design considerations. None are committed features.
 
-## Proposed architecture
+## Architecture
 
 - Use Svelte 5 with TypeScript, plain CSS and Vite inside Tauri 2. Start lean and add frameworks, UI libraries or other dependencies only when justified.
-- Run Rust on the device. Keep recipe logic and random selection independent of the UI. Search, filters, import and export could also live here if needed.
-- Store recipes locally in SQLite and images in local files. Aim for offline use without a mandatory account, server or network request at launch. Consider optional background sync later.
+- Rust handles recipe operations, validation, search, filters and random selection on the device. Svelte uses Tauri IPC.
+- Store recipes locally in SQLite. The standalone app works offline. See [storage and upgrading](../README.md#storage-and-upgrading).
 - Load appropriately sized images, avoid redundant rendering and IPC calls, and keep fonts local. Check text selection, keyboard focus, scrolling, back gestures, accessibility and app switching on real hardware.
 
 ## Preliminary performance targets
 
-These are suggested targets for discussion. No measurements exist yet. The phone model and test data still need to be defined.
+These are suggested targets for discussion. Device measurements on Elias's Pixel 9 are pending.
 
 | Interaction | Initial target |
 | --- | ---: |
@@ -38,8 +38,10 @@ These are suggested targets for discussion. No measurements exist yet. The phone
 
 Test with a representative personal collection and a larger collection of 10,000 recipes. Measure tap to visible result separately from Rust execution time. Track memory use and follow the [comparison procedure](Collaboration.md).
 
-## Next conversation
+## First prototype
 
-1. Let Elias describe the remaining ideas freely.
-2. Clarify how recipes enter the collection and what should qualify for a random pick.
-3. Agree on the first release, then refine the screens and revisit technical choices against those requirements.
+Elias chose to start with examples and add recipes manually. The collection starts with five recipes. Users can edit and delete them, mark favorites and search titles, cuisines and ingredients. Each line of ingredients or instructions becomes a separate item.
+
+Elias chose to draw from the current search and favorites filter. All matches qualify even when only the first 40 are rendered. No results disables the action. A single match opens directly. Rerolling excludes the current result.
+
+Try the [phone instructions](../README.md) and check the preliminary performance targets on real hardware.

@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Spaghetti al limone",
+    "minutes": 20,
+    "cuisine": "Italienisch",
+    "favorite": true,
+    "ingredients": "200 g Spaghetti\n1 Bio-Zitrone\n40 g Parmesan\n2 EL Butter\nSalz, Pfeffer",
+    "steps": "Spaghetti in Salzwasser bissfest kochen. Eine Tasse Kochwasser aufheben.\nZitronenschale abreiben und in Butter kurz erwärmen.\nNudeln mit etwas Kochwasser untermischen. Vom Herd nehmen und Parmesan, Zitronensaft und Pfeffer unterrühren."
+  },
+  {
+    "id": 2,
+    "name": "Spinatknödel",
+    "minutes": 45,
+    "cuisine": "Südtirolerisch",
+    "favorite": false,
+    "ingredients": "150 g Knödelbrot\n150 g gegarter, ausgedrückter Spinat\n80 ml Milch\n2 Eier\n1 EL Mehl\nSalz, Muskat\n30 g Butter",
+    "steps": "Brot mit warmer Milch übergießen. Spinat hacken und mit Eiern, Mehl und Gewürzen unterheben.\n15 Minuten ruhen lassen. Mit feuchten Händen kleine Knödel formen.\nIn leicht siedendem Salzwasser 15 Minuten ziehen lassen. Mit gebräunter Butter servieren."
+  },
+  {
+    "id": 3,
+    "name": "Rotes Thai-Curry",
+    "minutes": 25,
+    "cuisine": "Thailändisch",
+    "favorite": true,
+    "ingredients": "120 g Jasminreis\n1 Paprika\n1 Zucchini\n1 EL rote Currypaste\n250 ml Kokosmilch\n1 EL Öl",
+    "steps": "Reis nach Packungsangabe kochen. Gemüse klein schneiden.\nCurrypaste in Öl anrösten. Gemüse zugeben und kurz mitbraten.\nMit Kokosmilch aufgießen und 10 Minuten köcheln lassen. Mit Reis servieren."
+  },
+  {
+    "id": 4,
+    "name": "Pilzrisotto",
+    "minutes": 35,
+    "cuisine": "Italienisch",
+    "favorite": false,
+    "ingredients": "160 g Risottoreis\n200 g Champignons\n600 ml heiße Gemüsebrühe\n1 Schalotte\n2 EL Butter\n40 g Parmesan",
+    "steps": "Pilze in Scheiben schneiden, in Butter anbraten und beiseitestellen.\nSchalotte würfeln und mit Reis anschwitzen. Brühe nach und nach unter Rühren zugeben, bis der Reis cremig und bissfest ist.\nPilze und Parmesan unterheben."
+  },
+  {
+    "id": 5,
+    "name": "Shakshuka",
+    "minutes": 30,
+    "cuisine": "Nordafrikanisch",
+    "favorite": false,
+    "ingredients": "4 Eier\n400 g gehackte Tomaten\n1 Paprika\n1 Zwiebel\n1 EL Olivenöl\nSalz, Kreuzkümmel",
+    "steps": "Paprika und Zwiebel würfeln und in Öl anbraten.\nTomaten zugeben, würzen und 15 Minuten einkochen lassen.\nVier Mulden formen, Eier hineinschlagen und zugedeckt garen, bis die Eier gestockt sind."
+  }
+]
