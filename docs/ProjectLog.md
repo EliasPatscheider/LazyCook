@@ -79,3 +79,27 @@ All 18 automated tests passed. Verified APK signing and inspected the packaged l
 Elias preferred Tomato among five light and dark pairs. Applied deep tomato red (#B42E2D) on warm white and coral (#FF8073) on dark brown. CSS follows the system preference. The sleeping pot in the header follows the same colors. The standard launcher icon uses the red background with a light pot and retains the Android monochrome layer.
 
 Built the ARM64 APK and checked [both modes](Design.md) in Edge. All 19 tests passed locally, including seven Node tests, seven Playwright tests and five Rust tests. Switching themes preserved the open form and its input. Elias started the update. The latest build's appearance, SQLite upgrade and performance on the Pixel 9 remain unverified.
+
+## Session 7 · Recipe chart
+
+Added an optional chart alongside the list and a first-use selector for each ingredient. Schema 2 stores one-based step numbers as JSON, with zero for unassigned lines. The upgrade matches sample IDs and both text fields before assigning steps. Edited lines lose their links so users can review them. Tested the UI in mobile Edge emulation with mocked responses. Database migration and Android verification remain pending.
+
+## Session 8 · Pantry and mobile navigation
+
+Added the bottom menu, local pantry, ingredient shortcuts and ranked suggestions. Kept the chart optional. Updated both theme previews and documented storage and matching limits. Svelte checks, production build, Rust checks, three isolated matching tests and two mobile Edge tests with mocked responses passed. The mobile tests cover navigation, persistence, input, opening a result and layout at 320 pixels. Database-backed tests and physical Android checks remain pending.
+
+## Session 9 · Compact pantry selection
+
+Reduced selected ingredient labels to about 28 CSS pixels high while retaining 48-pixel touch targets. Updated both previews. Build, Svelte checks and the mocked mobile pantry test passed.
+
+Updated the [overview](Home.md) with the pantry, chart and pending device checks. Removed the outdated test count.
+
+## Session 10 · Side menu and touch feedback
+
+Replaced bottom navigation with a scrollable modal side menu. Reproduced Chromium's blue tap highlight on the Alle filter in mobile Edge and verified the transparent override with a second capture. Closing on click prevents a backdrop tap from activating the underlying add button. Updated light and dark previews. Svelte checks, production build, mocked pantry and chart tests and the preview run passed. Pixel 9 verification remains pending.
+
+## Session 11 · Manual theme selection
+
+Added System, Hell and Dunkel to the side menu and refreshed both menu previews. Verified manual overrides across reloads and live system changes at 320 pixels in mobile Edge with simulated recipe responses. The pantry and chart tests, Svelte checks and production build passed. Native Android startup remains unverified.
+
+Clarified schema 2 and preview storage lifetimes in the [README](../README.md#storage-and-upgrading). Collected the remaining [Pixel 9 checks](Home.md#pending-pixel-9-checks) in the project overview.

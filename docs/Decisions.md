@@ -60,4 +60,22 @@ Keep development and installed data separate. Browser previews use isolated temp
 
 Elias selected the sleeping pot over a chef hat with dice dots and a frying pan with an egg. The tilted lid and closed eyes convey the LazyCook name at small sizes. After comparing Apricot, Sage, Tomato, Saffron and Basil in both modes, Elias preferred Tomato. It replaces the original lime accent. Use a deeper red on light surfaces and lighter coral on dark surfaces for readable contrast.
 
-The app follows the system theme. The standard launcher icon stays red and cream. Android can tint the monochrome layer. See [Design](Design.md) for the exact colors and previews.
+The app follows the system theme by default. The standard launcher icon stays red and cream. Android can tint the monochrome layer. See [Design](Design.md) for the exact colors and previews.
+
+## 009 · Keep the chart optional
+
+Retain the familiar list as the default while evaluating the chart. Schema 2 adds a nullable JSON column for first-use assignments. A single sequence covers incremental preparation but cannot express parallel branches.
+
+## 010 · Match pantry items locally
+
+Keep confirmed pantry names under lazycook.pantry.v1 in localStorage for the current origin. Clearing site data removes them. This avoids a recipe schema change for a small independent list.
+
+Rust compares normalized names against the ingredient portion of the in-memory index. Ignore common units and normalize selected German variants. Require whole names to avoid substring matches such as Ei in Eis. A fixed vocabulary cannot interpret every free-text description. The UI reports coverage and missing names and warns that amounts are unchecked. Return up to six frequently missing names as shortcuts and page results in groups of twenty.
+
+## 011 · Use a scrollable side menu
+
+Replace the bottom navigation from session 8 to accommodate more destinations without shrinking touch targets. Switching screens now takes two taps. Keep the menu button in the sticky header and define destinations in App.svelte. Recipe filters and detail views remain local controls.
+
+## 012 · Remember the display preference
+
+Store light or dark in localStorage under lazycook.theme.v1. Choosing System removes the override. Resolve the theme in the document head before the first paint so native controls, page background and browser theme color agree. Keep the control in the side menu for immediate preview.

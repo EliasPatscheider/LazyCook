@@ -3,6 +3,12 @@
 Android-first recipe collection built with Tauri 2, Rust, Svelte 5 and TypeScript.
 Start with five examples, add or edit a recipe, search by name, cuisine or ingredient and pick a random match. Favorites also narrow the selection.
 
+Open the side menu and choose System, Hell or Dunkel under Design. System follows the device by default. Manual choices persist locally.
+
+Use the side menu to switch between Rezepte and Vorrat. Enter pantry items separated by commas, paste a list or tap suggestions from your recipes. Complete matches appear first. Partial matches list the missing ingredients. The comparison ignores quantities and uses a limited set of German ingredient variants. Confirmed pantry items persist in localStorage for the current app or browser origin, including in browser previews.
+
+In recipe details, switch from Liste to Ablaufplan to see the [recipe chart](docs/assets/RecipeChart.png). Assign ingredients to their first preparation step in the editor. Opening the updated app migrates the recipe schema to version 2.
+
 ## Development
 
 Open the repository root in VS Code. Install Node.js 24, stable Rust and the
@@ -28,7 +34,11 @@ Update the installed app in place using `npm run android:update`. Open LazyCook 
 
 Rust handles recipe operations, validation, search, filters, random selection and SQLite storage. Svelte calls the Tauri command through `src/recipes.ts`. The standalone app stores `recipes.sqlite3` in the private app data directory. Schema creation and import run in one transaction on first launch. The app imports the previous WebView collection, including an intentionally empty list. With no previous collection it adds five samples. Invalid data blocks initialization. The legacy key remains unchanged and does not receive subsequent edits.
 
-Live Tauri development uses `development.sqlite3` so the dev server cannot initialize the standalone database from a different WebView origin. Browser previews run the same Rust module in a helper on the PC with per-session in-memory SQLite. Preview data is temporary and disappears when the server stops. The preview leaves any old browser data untouched. Use test data there. No cloud backup or sync is provided.
+The [schema 2 migration](src-tauri/migrations/002_first_use.sql) adds `first_use` for the optional recipe chart. When upgrading from schema 1, LazyCook fills in assignments only for recipes whose ID, ingredients and steps match a bundled sample. Other recipes keep their original text. Use Bearbeiten → Ablaufplan to assign ingredients manually.
+
+Live Tauri development uses `development.sqlite3`. Browser previews run the same Rust module in a helper on the PC with per-session in-memory SQLite. Preview recipes disappear when the server stops. Use test data there.
+
+Pantry items and manual theme choices live in localStorage under `lazycook.pantry.v1` and `lazycook.theme.v1`. They survive preview restarts at the same browser origin. Switching to System removes the theme override. Clearing site storage removes both preferences and pantry items. No cloud backup or sync is provided.
 
 ## App icon
 

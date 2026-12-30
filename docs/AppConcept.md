@@ -10,7 +10,7 @@ Responsiveness is the highest priority. Start with a clean interface, no animati
 
 ## Ideas to explore
 
-The prototype has a compact list with search, an add button, random selection and All and Favorites views. The [current design](Design.md) supports light and dark mode. A Recent view and a manual theme selector remain open ideas.
+The prototype has a compact list with search, an add button, random selection and All and Favorites views. The [current design](Design.md) supports light and dark mode. The side menu includes a manual theme selector. A Recent view remains an open idea.
 
 Photos, recipe imports, sharing, serving adjustments, timers, notifications, widgets, biometrics and synchronization are examples of possible integrations or design considerations. None are committed features.
 
@@ -39,6 +39,10 @@ These are suggested targets for discussion. Device measurements on Elias's Pixel
 Test with a representative personal collection and a larger collection of 10,000 recipes. Measure tap to visible result separately from Rust execution time. Track memory use and follow the [comparison procedure](Collaboration.md).
 
 ## First prototype
+
+The side menu separates the recipe collection from the pantry. Vorrat compares available ingredients with the full collection independently of search and favorites. It shows recipes with at least one match, ranked by coverage, then by fewer missing ingredients. Users can open any result in the regular recipe dialog. Amounts, substitutions and dietary restrictions are outside this comparison.
+
+The list remains the default recipe view. The optional Ablaufplan shows ingredients in order of first use. Leading preparation steps span the chart. Later steps span all ingredients introduced so far. This represents one cumulative sequence. Independent mixtures and repeated uses still rely on the written instructions. Wide charts scroll horizontally.
 
 Elias chose to start with examples and add recipes manually. The collection starts with five recipes. Users can edit and delete them, mark favorites and search titles, cuisines and ingredients. Each line of ingredients or instructions becomes a separate item.
 

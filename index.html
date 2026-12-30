@@ -3,10 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff7f5" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1315" />
+    <meta name="theme-color" content="#fff7f5" />
+    <script>
+      // Resolve the saved preference before the first paint, even on a slow launch.
+      (() => {
+        const root = document.documentElement;
+        try {
+          const saved = localStorage.getItem("lazycook.theme.v1");
+          if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+        } catch { /* Use the system preference when storage is unavailable. */ }
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          const mode = root.dataset.theme || (system.matches ? "dark" : "light");
+          root.dataset.mode = mode;
+          root.style.colorScheme = mode;
+          const color = mode === "dark" ? "#1b1315" : "#fff7f5";
+          document.querySelector('meta[name="theme-color"]').content = color;
+          root.style.backgroundColor = color;
+        };
+        apply();
+        system.addEventListener("change", apply);
+        new MutationObserver(apply).observe(root, { attributeFilter: ["data-theme"] });
+      })();
+    </script>
     <link rel="icon" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>LazyCook</title>
     <script type="module" src="/src/main.ts"></script>
   </head>

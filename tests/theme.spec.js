@@ -1,5 +1,40 @@
 import { test, expect } from "@playwright/test";
 
+test("manual themes persist and System resumes live changes", async ({page}) => {
+  await page.route("**/__recipes", route => {
+    const {op} = route.request().postDataJSON();
+    const replies = {status: 2, init: null, list: {rows: [], total: 0, count: 0, favorites: 0}};
+    return route.fulfill({json: {Ok: replies[op]}});
+  });
+  await page.setViewportSize({width:320,height:568});
+  const menu = page.getByRole("button", {name:"Menü öffnen"});
+  const radio = name => page.getByRole("radio", {name});
+  const root = page.locator("html");
+  await page.emulateMedia({colorScheme:"light"});
+  await page.goto("/");
+  await menu.tap();
+  await expect(radio("System")).toBeChecked();
+  await radio("Dunkel").tap();
+  await expect(root).toHaveCSS("color-scheme","dark");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content","#1b1315");
+  await page.reload();
+  await expect(root).toHaveCSS("color-scheme","dark");
+  await menu.tap();
+  await expect(radio("Dunkel")).toBeChecked();
+  await radio("Hell").tap();
+  await page.emulateMedia({colorScheme:"dark"});
+  await expect(root).toHaveCSS("color-scheme","light");
+  await page.reload();
+  await menu.tap();
+  await expect(radio("Hell")).toBeChecked();
+  await radio("System").tap();
+  await expect(root).toHaveCSS("color-scheme","dark");
+  await page.emulateMedia({colorScheme:"light"});
+  await expect(root).toHaveCSS("color-scheme","light");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content","#fff7f5");
+  expect(await page.locator("#menu").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test("Tomato follows the system theme while editing a recipe", async ({page}) => {
   await page.emulateMedia({colorScheme:"light"});
   await page.goto("/");
