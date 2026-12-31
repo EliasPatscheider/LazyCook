@@ -30,9 +30,14 @@ test("dev starts the network server without a standalone build", () => {
 });
 
 test("reject absent, unauthorized, offline and ambiguous targets", () => {
-  for (const rows of ["", "a\tunauthorized", "a\toffline", "a\tdevice\nb\tdevice"]) {
+  for (const [rows, message] of [
+    ["", /Kein Android-Gerät/],
+    ["a\tunauthorized", /Freigabe fehlt/],
+    ["a\toffline", /offline/],
+    ["a\tdevice\nb\tdevice", /2 Verbindungen/]
+  ]) {
     assert.throws(() => deploy(() => "List of devices attached\n" + rows,
-      {install:true, adb:"adb"}), /exactly one/);
+      {install:true, adb:"adb"}), message);
   }
 });
 

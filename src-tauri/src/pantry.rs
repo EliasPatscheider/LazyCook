@@ -83,6 +83,23 @@ fn label(name: &str) -> String {
     }
 }
 
+fn names(text: &str) -> impl Iterator<Item = String> + '_ {
+    text.split(['\n', ',', ';'])
+        .flat_map(|s| s.split(" und "))
+        .map(key)
+        .filter(|name| !name.is_empty())
+}
+
+pub fn ingredients<'a>(recipes: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut names: Vec<_> = recipes
+        .flat_map(names)
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect();
+    names.sort_unstable();
+    names.iter().map(|name| label(name)).collect()
+}
+
 pub fn suggest<'a, T>(
     recipes: impl Iterator<Item = (&'a str, T)>,
     items: &[String],
@@ -97,9 +114,8 @@ pub fn suggest<'a, T>(
     for (text, recipe) in recipes {
         let mut seen = HashSet::new();
         let mut missing = Vec::new();
-        for part in text.split(['\n', ',', ';']).flat_map(|s| s.split(" und ")) {
-            let name = key(part);
-            if name.is_empty() || !seen.insert(name.clone()) {
+        for name in names(text) {
+            if !seen.insert(name.clone()) {
                 continue;
             }
             if !pantry.contains(&name) {
@@ -138,6 +154,13 @@ pub fn suggest<'a, T>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ingredient_catalog() {
+        assert_eq!(
+            ingredients(["2 eier\n1,5 kg mehl", "1 ei\nsalz, pfeffer"].into_iter()),
+            ["Eier", "Mehl", "Pfeffer", "Salz"]
+        );
+    }
     #[test]
     fn sample_collection_matches_pantry() {
         let samples: Vec<serde_json::Value> =

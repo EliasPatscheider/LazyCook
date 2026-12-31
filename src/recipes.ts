@@ -10,7 +10,6 @@ export interface Summary {
 export interface Recipe extends Summary {
   ingredients: string;
   steps: string;
-  first_use: number[];
 }
 
 export function lines(text: string) {

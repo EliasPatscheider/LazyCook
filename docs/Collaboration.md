@@ -10,6 +10,10 @@
 - Only run read-only database queries. Prepare write scripts and migrations as files for Elias to execute. This also applies to local test databases.
 - Run routine, low-risk shell commands independently. Always ask Elias before running risky commands.
 
+## Interface preferences
+
+Avoid pop-ups and dialogs. Use inline feedback or a dedicated page. Keep unambiguous actions icon-only except on the recipe detail page. On that page pair icons with visible labels, a matching outline and a lightly tinted background. Use neutral or primary colors for actions and reserve the error color for deleting a recipe. For risky or destructive actions, use a press-and-hold control with subtle progress feedback. Keep the duration available to screen readers. Releasing early or moving away must cancel the action.
+
 ## Performance comparisons
 
 Prioritize responsiveness and efficient memory use. Elias prefers the faster option even when the gain is small and the code is more complex.

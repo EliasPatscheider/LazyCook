@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ActionIcon from "./ActionIcon.svelte";
   import { request, type Page } from "./recipes";
 
   let { collection, open, disabled, draft = $bindable() }: {
@@ -32,7 +33,7 @@
   let notice = $state("");
 
   $effect(() => {
-    // Reload when a recipe is edited or deleted from the detail dialog.
+    // Reload when a recipe is edited or deleted from the detail page.
     if (!collection.total) return;
     retry;
     let active = true;
@@ -87,9 +88,7 @@
         }
       }} />
     <button class="add" aria-label="Zutaten hinzufügen" disabled={!draft.trim()}>
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
-      </svg>
+      <ActionIcon name="add" />
     </button>
   </div>
   <p id="hint">Mehrere Zutaten mit Komma trennen.</p>
@@ -142,7 +141,7 @@
     <h2>Aus deinen Rezepten</h2>
     <div class="chips">
       {#each result.ideas as idea (idea)}
-        <button onclick={() => add(idea)}><span aria-hidden="true">+</span>{idea}</button>
+        <button aria-label={idea} onclick={() => add(idea)}><span>{idea}</span></button>
       {/each}
     </div>
   {/if}
@@ -159,16 +158,18 @@
     border-radius: 14px;
   }
   p { margin: 6px 0 12px; font-size: .9rem; }
-  .chips { flex-wrap: wrap; gap: 6px; }
-  .chips button {
-    padding-inline: 10px;
-    max-width: 100%;
-    border-radius: 24px;
+  .chips { flex-wrap: wrap; gap: 0 6px; }
+  .chips button { padding: 0; max-width: 100%; min-height: 44px; }
+  .chips span {
+    margin: 0;
+    padding: 4px 10px;
     border: 1px solid var(--line);
-    font-size: .95rem;
-    gap: 5px;
+    border-radius: 20px;
+    color: var(--text);
+    font-size: .8125rem;
+    font-weight: 500;
   }
-  .chips span { color: var(--accent); font-size: 1.25rem; margin: 0; }
+  .chips span::before { content: "+"; color: var(--accent); }
   .selected { display: flex; flex-wrap: wrap; column-gap: 6px; margin-block: -6px -10px; }
   .ingredient { max-width: 100%; padding: 0; border-radius: 7px; }
   .ingredient span {

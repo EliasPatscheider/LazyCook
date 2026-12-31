@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("mobile pantry, multi-add, recommendations and navigation", async ({page}) => {
-  const recipe = {id: 1, name: "Rührei", minutes: 8, ingredients: "2 Eier\nButter", steps: "Braten", first_use: []};
+  const recipe = {id: 1, name: "Rührei", minutes: 8, ingredients: "2 Eier\nButter", steps: "Braten"};
   await page.route("**/__recipes", route => {
     const {op, items = []} = route.request().postDataJSON();
     const missing = ["Eier", "Butter"].filter(s => !items.includes(s));
@@ -29,6 +29,7 @@ test("mobile pantry, multi-add, recommendations and navigation", async ({page}) 
   await menu.tap();
   await expect(button("Vorrat")).toHaveAttribute("aria-current","page");
   await button("Menü schließen").tap();
+  expect((await button("Eier").locator("span").boundingBox()).height).toBeLessThan(32);
   await button("Eier").tap();
   await expect(page.getByText("Fehlt noch: Butter")).toBeVisible();
   const input = page.getByLabel("Was hast du zu Hause?");
@@ -40,8 +41,9 @@ test("mobile pantry, multi-add, recommendations and navigation", async ({page}) 
   expect((await egg.boundingBox()).height).toBeGreaterThanOrEqual(48);
   expect((await egg.locator("span").boundingBox()).height).toBeLessThan(32);
   await page.locator("article button").tap();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await button("Schließen").tap();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading",{name:"Rührei"})).toBeVisible();
+  await button("Zurück").tap();
   await menu.tap();
   await button("Rezepte").tap();
   await expect(page.getByRole("searchbox")).toHaveValue("Ei");

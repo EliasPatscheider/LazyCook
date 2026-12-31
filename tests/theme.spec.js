@@ -36,6 +36,11 @@ test("manual themes persist and System resumes live changes", async ({page}) => 
 });
 
 test("Tomato follows the system theme while editing a recipe", async ({page}) => {
+  await page.route("**/__recipes", route => {
+    const {op} = route.request().postDataJSON();
+    const replies = {status: 2, init: null, editorOptions: {ingredients: [], cuisines: []}, list: {rows: [], total: 0, count: 0, favorites: 0}};
+    return route.fulfill({json: {Ok: replies[op]}});
+  });
   await page.emulateMedia({colorScheme:"light"});
   await page.goto("/");
   await page.getByRole("button", {name:"Rezept hinzufügen"}).tap();
@@ -47,8 +52,10 @@ test("Tomato follows the system theme while editing a recipe", async ({page}) =>
   ]) {
     await page.emulateMedia({colorScheme});
     await expect(page.locator("html")).toHaveCSS("background-color", background);
-    await expect(page.locator(".brand")).toHaveCSS("background-color", accent);
-    await expect(page.getByRole("button", {name:"Speichern"})).toHaveCSS("background-color", accent);
+    await expect(page.getByRole("main").locator(".brand")).toHaveCSS("background-color", accent);
+    const save = page.getByRole("button", {name:"Speichern"});
+    await expect(save).toHaveText("");
+    await expect(save).toHaveCSS("background-color", accent);
     await expect(name).toHaveCSS("background-color", surface);
     await expect(name).toHaveCSS("color", text);
     await expect(name).toHaveValue("Tomatensuppe");

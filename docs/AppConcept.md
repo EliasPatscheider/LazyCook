@@ -6,7 +6,7 @@
 
 Elias wants a personal recipe collection on his Android phone. When he cannot decide what to cook, he wants the app to pick a saved recipe at random. Others should be able to use the app too. The remaining features and first release scope are open.
 
-Responsiveness is the highest priority. Start with a clean interface, no animations, no decorative extras and no visual clutter.
+Responsiveness is the highest priority. Keep the interface simple and still. A short progress animation shows when a [destructive action](Design.md#destructive-actions) will take effect.
 
 ## Ideas to explore
 
@@ -17,7 +17,7 @@ Photos, recipe imports, sharing, serving adjustments, timers, notifications, wid
 ## Architecture
 
 - Use Svelte 5 with TypeScript, plain CSS and Vite inside Tauri 2. Start lean and add frameworks, UI libraries or other dependencies only when justified.
-- Rust handles recipe operations, validation, search, filters and random selection on the device. Svelte uses Tauri IPC.
+- Rust handles storage, validation, search, filters, random selection and the recipe index. Svelte requests ingredient and cuisine choices through Tauri IPC when the editor opens. It filters suggestions and validates drafts locally.
 - Store recipes locally in SQLite. The standalone app works offline. See [storage and upgrading](../README.md#storage-and-upgrading).
 - Load appropriately sized images, avoid redundant rendering and IPC calls, and keep fonts local. Check text selection, keyboard focus, scrolling, back gestures, accessibility and app switching on real hardware.
 
@@ -40,11 +40,11 @@ Test with a representative personal collection and a larger collection of 10,000
 
 ## First prototype
 
-The side menu separates the recipe collection from the pantry. Vorrat compares available ingredients with the full collection independently of search and favorites. It shows recipes with at least one match, ranked by coverage, then by fewer missing ingredients. Users can open any result in the regular recipe dialog. Amounts, substitutions and dietary restrictions are outside this comparison.
+The side menu separates the recipe collection from the pantry. Vorrat compares available ingredients with the full collection independently of search and favorites. It shows recipes with at least one match, ranked by coverage, then by fewer missing ingredients. Users can open any result in the recipe page. Amounts, substitutions and dietary restrictions are outside this comparison.
 
-The list remains the default recipe view. The optional Ablaufplan shows ingredients in order of first use. Leading preparation steps span the chart. Later steps span all ingredients introduced so far. This represents one cumulative sequence. Independent mixtures and repeated uses still rely on the written instructions. Wide charts scroll horizontally.
+Recipes display ingredients and numbered steps on one page. The home screen keeps search, filters and the random button above the scrolling collection.
 
-Elias chose to start with examples and add recipes manually. The collection starts with five recipes. Users can edit and delete them, mark favorites and search titles, cuisines and ingredients. Each line of ingredients or instructions becomes a separate item.
+Elias chose to start with examples and add recipes manually. The collection starts with five recipes. Users can edit and delete them, mark favorites and search titles, cuisines and ingredients. The [full-page editor](Design.md#recipe-editor) recognizes quantities and common German units in one input. Suggestions use the saved collection and local pantry. Each ingredient and numbered step is stored on its own line.
 
 Elias chose to draw from the current search and favorites filter. All matches qualify even when only the first 40 are rendered. No results disables the action. A single match opens directly. Rerolling excludes the current result.
 

@@ -26,8 +26,6 @@ pub struct Fields {
     cuisine: String,
     ingredients: String,
     steps: String,
-    #[serde(default)]
-    first_use: Vec<usize>,
 }
 
 impl Fields {
@@ -48,15 +46,6 @@ impl Fields {
             || self.cuisine.encode_utf16().count() > 50
         {
             return Err("Bitte Dauer, Name und Küche prüfen.".into());
-        }
-        if !self.first_use.is_empty() {
-            let count = |text: &str| text.lines().filter(|line| !line.trim().is_empty()).count();
-            let steps = count(&self.steps);
-            if self.first_use.len() != count(&self.ingredients)
-                || self.first_use.iter().any(|&step| step > steps)
-            {
-                return Err("Bitte die Zuordnung der Zutaten prüfen.".into());
-            }
         }
         Ok(())
     }
@@ -112,6 +101,7 @@ pub enum Request {
     Detail {
         id: i64,
     },
+    EditorOptions,
     Suggest {
         items: Vec<String>,
         limit: usize,
@@ -140,6 +130,11 @@ pub struct Store {
 }
 
 impl Store {
+    #[cfg(test)]
+    pub(crate) fn enable_query_only(&self) {
+        self.db.execute_batch("PRAGMA query_only=ON").unwrap();
+    }
+
     pub fn new(db: Connection) -> Self {
         Self {
             db,
@@ -175,8 +170,8 @@ impl Store {
                 let recipes: Vec<Recipe> = serde_json::from_str(raw)
                     .map_err(|_| "Die bisherige Sammlung ist beschädigt.")?;
                 {
-                    let mut insert = tx.prepare("INSERT INTO recipes(id,position,name,minutes,cuisine,ingredients,steps,favorite,first_use)
-                        VALUES(?,?,?,?,?,?,?,?,?)").map_err(storage_error)?;
+                    let mut insert = tx.prepare("INSERT INTO recipes(id,position,name,minutes,cuisine,ingredients,steps,favorite)
+                        VALUES(?,?,?,?,?,?,?,?)").map_err(storage_error)?;
                     for (i, mut r) in recipes.into_iter().enumerate() {
                         if r.id.unsigned_abs() > 9_007_199_254_740_991 {
                             return Err("Ungültige Rezept-ID.".into());
@@ -193,27 +188,9 @@ impl Store {
                                 f.ingredients,
                                 f.steps,
                                 r.favorite,
-                                json!(f.first_use).to_string()
                             ])
                             .map_err(storage_error)?;
                     }
-                }
-            } else {
-                // Only backfill unchanged sample text. Custom recipes remain unassigned.
-                let samples: Vec<Recipe> = serde_json::from_str(include_str!("samples.json"))
-                    .map_err(|_| "Invalid sample data")?;
-                for sample in samples {
-                    let f = sample.fields;
-                    tx.execute(
-                        "UPDATE recipes SET first_use=? WHERE id=? AND ingredients=? AND steps=?",
-                        params![
-                            json!(f.first_use).to_string(),
-                            sample.id,
-                            f.ingredients,
-                            f.steps
-                        ],
-                    )
-                    .map_err(storage_error)?;
                 }
             }
             tx.commit().map_err(storage_error)?;
@@ -231,7 +208,6 @@ impl Store {
                         cuisine: r.get(4)?,
                         ingredients: r.get(5)?,
                         steps: String::new(),
-                        first_use: Vec::new(),
                     },
                 ))
             })
@@ -254,18 +230,10 @@ impl Store {
         let mut stmt = self
             .db
             .prepare_cached(
-                "SELECT name,minutes,cuisine,ingredients,steps,favorite,first_use FROM recipes WHERE id=?",
+                "SELECT name,minutes,cuisine,ingredients,steps,favorite FROM recipes WHERE id=?",
             )
             .map_err(storage_error)?;
         stmt.query_row([id], |row| {
-            let raw: Option<String> = row.get(6)?;
-            let first_use = serde_json::from_str(raw.as_deref().unwrap_or("[]")).map_err(|e| {
-                rusqlite::Error::FromSqlConversionFailure(
-                    6,
-                    rusqlite::types::Type::Text,
-                    Box::new(e),
-                )
-            })?;
             Ok(json!(Recipe {
                 id,
                 favorite: row.get(5)?,
@@ -275,7 +243,6 @@ impl Store {
                     cuisine: row.get(2)?,
                     ingredients: row.get(3)?,
                     steps: row.get(4)?,
-                    first_use,
                 }
             }))
         })
@@ -308,6 +275,20 @@ impl Store {
                     "favorites":self.entries.iter().filter(|e|e.favorite).count()}));
             }
             Detail { id } => return self.detail(id),
+            EditorOptions => {
+                let ingredients = pantry::ingredients(
+                    self.entries
+                        .iter()
+                        .map(|e| &e.search[e.ingredients_start..]),
+                );
+                let cuisines: std::collections::BTreeSet<_> = self
+                    .entries
+                    .iter()
+                    .map(|e| e.cuisine.as_str())
+                    .filter(|name| !name.is_empty())
+                    .collect();
+                return Ok(json!({"ingredients":ingredients,"cuisines":cuisines}));
+            }
             Suggest { items, limit } => {
                 let (matches, ideas) = pantry::suggest(
                     self.entries
@@ -345,16 +326,15 @@ impl Store {
             Save { id, mut fields } => {
                 fields.validate()?;
                 let f = &fields;
-                let uses = json!(f.first_use).to_string();
                 if let Some(id) = id {
                     let i = self.index(id)?;
-                    self.db.execute("UPDATE recipes SET name=?,minutes=?,cuisine=?,ingredients=?,steps=?,first_use=? WHERE id=?",
-                        params![f.name,f.minutes,f.cuisine,f.ingredients,f.steps,uses,id]).map_err(storage_error)?;
+                    self.db.execute("UPDATE recipes SET name=?,minutes=?,cuisine=?,ingredients=?,steps=? WHERE id=?",
+                        params![f.name,f.minutes,f.cuisine,f.ingredients,f.steps,id]).map_err(storage_error)?;
                     self.entries[i] = Entry::new(id, self.entries[i].favorite, fields);
                 } else {
-                    self.db.execute("INSERT INTO recipes(position,name,minutes,cuisine,ingredients,steps,first_use,favorite)
-                        VALUES((SELECT coalesce(max(position),0)+1 FROM recipes),?,?,?,?,?,?,0)",
-                        params![f.name,f.minutes,f.cuisine,f.ingredients,f.steps,uses]).map_err(storage_error)?;
+                    self.db.execute("INSERT INTO recipes(position,name,minutes,cuisine,ingredients,steps,favorite)
+                        VALUES((SELECT coalesce(max(position),0)+1 FROM recipes),?,?,?,?,?,0)",
+                        params![f.name,f.minutes,f.cuisine,f.ingredients,f.steps]).map_err(storage_error)?;
                     self.entries
                         .push(Entry::new(self.db.last_insert_rowid(), false, fields));
                 }

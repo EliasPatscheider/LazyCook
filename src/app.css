@@ -105,7 +105,6 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop { background: #000b; }
-dialog:has(.scroll) { width: min(48rem, 96vw); }
 dialog header button { margin-right: -10px; }
 label { display: block; margin: 14px 0 0; }
 label input, textarea { margin-top: 5px; }
@@ -150,18 +149,48 @@ html { scroll-padding-top: calc(5rem + env(safe-area-inset-top)); }
   color: var(--text);
 }
 .drawer [aria-current] { color: var(--accent); background: var(--surface); }
-summary:active { opacity: .7; }
-details { margin-block: 16px; }
-summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 10px; }
-select {
-  width: 100%;
-  display: block;
-  font: inherit;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px;
-  margin-top: 5px;
-  text-overflow: ellipsis;
+
+.collection:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.collection > :not(.results) { flex: none; }
+.results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  scroll-padding-block: 5px;
+}
+.results::after { content: ""; display: block; height: 20px; }
+.detail .topbar { display: flex; }
+.detail button {
+  border: 1px solid color-mix(in srgb, currentColor 52%, var(--panel));
+  background: color-mix(in srgb, currentColor 10%, var(--panel));
+  padding: 6px 12px;
+  gap: 7px;
+  font-size: .925rem;
+}
+.detail button svg { width: 20px; height: 20px; }
+.detail .topbar button:first-child { color: var(--quiet); margin-left: 0; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.detail-actions button { flex: 1 0 auto; }
+.detail .primary, .detail-actions button:first-child { color: var(--accent); }
+.detail h2 { margin-top: 26px; font-size: 1.25rem; }
+.detail li { line-height: 1.55; }
+.detail ol li { padding-left: 6px; margin-bottom: 14px; }
+.detail ol li::marker { font-weight: 700; }
+@media (max-height: 500px) {
+  .collection h1 { display: none; }
+  .collection nav { margin-top: 0; }
+  .collection .primary { min-height: 44px; margin-top: 6px; }
+  .collection .topbar { padding-block: env(safe-area-inset-top) 4px; }
+}
+@media (max-height: 300px) {
+  .collection .search { position: absolute; top: calc(2px + env(safe-area-inset-top)); left: 70px; right: 70px; z-index: 2; }
+  .collection .topbar strong { visibility: hidden; }
 }

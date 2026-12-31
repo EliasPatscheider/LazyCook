@@ -127,11 +127,9 @@ fn validation_and_sql_failure_leave_index_unchanged() {
         assert!(send(&mut s, json!({"op":"save","fields":fields})).is_err());
     }
     assert_eq!(list(&mut s, "", false)["total"], 5);
-    let db = Connection::open_in_memory().unwrap();
-    db.execute_batch(include_str!("../migrations/001_recipes.sql"))
-        .unwrap();
-    db.execute_batch("PRAGMA query_only=ON").unwrap();
-    let mut s = init(db, None);
+    // Let normal initialization finish all migrations before forcing a write failure.
+    let mut s = init(Connection::open_in_memory().unwrap(), Some("[]".into()));
+    s.enable_query_only();
     assert!(send(&mut s, json!({"op":"save","fields":item(1)})).is_err());
     assert_eq!(list(&mut s, "", false)["total"], 0);
 }

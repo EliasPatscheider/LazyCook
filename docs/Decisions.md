@@ -79,3 +79,41 @@ Replace the bottom navigation from session 8 to accommodate more destinations wi
 ## 012 · Remember the display preference
 
 Store light or dark in localStorage under lazycook.theme.v1. Choosing System removes the override. Resolve the theme in the document head before the first paint so native controls, page background and browser theme color agree. Keep the control in the side menu for immediate preview.
+
+## 013 · Bottom tabs and full-page recipe editing
+
+Supersedes 011 and moves the theme picker from 012 to Einstellungen. Follow the [D&D Beyond Android navigation example](https://www.dndbeyond.com/posts/1087-d-d-beyond-app-update-adds-dice-rolling-for) with icons above labels and keep recipe filters separate. Hide the tabs during editing to give the keyboard and ingredient suggestions more space.
+
+Build ingredient suggestions from the full recipe index and local pantry when opening the editor. Reuse pantry normalization and keep the existing line-based storage and first-use indices. New ingredients persist through the saved recipe. Removing their last recipe also removes them from suggestions unless they are in the pantry.
+
+## 014 · Restore the side menu and simplify editing
+
+Restore the navigation and theme control from 011 and 012. Keep the full-page editor from 013. Parse common quantities and German units in one field so the keyboard stays on the same input. Store each ingredient as a line. Move step labels and removal controls above the text to preserve the full editing width.
+
+## 015 · Simplify recipe details and keep list controls visible
+
+Supersedes 009. Assigning ingredients to one step adds work and cannot describe every preparation method. Remove the chart and ignore the legacy column without deleting existing assignments. Preserve the collection and pantry while a recipe page is open so returning keeps the previous position. Use the full collection for cuisine suggestions, independent of filters and pagination.
+
+## 016 · Hold to confirm destructive actions
+
+Replace confirmation prompts with a reusable hold button. Allow a small progress animation as an exception to the general preference for a still interface. A short tap has no destructive effect.
+
+## 017 · Icon buttons for unambiguous actions
+
+Use familiar icons with accessible names for back, save, edit, delete, add and remove. Keep text for choices and actions that need context. Show only a progress line while holding the trash icon. Suppress the synthetic tap on release so the newly exposed list does not receive a click.
+
+## 018 · Labeled action buttons
+
+Supersedes 017. Pair icons with visible labels, an outline and a light tint to make the purpose of each action clear. Keep hold-to-delete behavior and its progress animation.
+
+## 019 · Limit action labels to editing an existing recipe
+
+Supersedes 018. Restore the icon controls and Tomato palette. Keep labels alongside familiar action icons only while editing an existing recipe. Removing a draft row stays neutral. Deleting the entire saved recipe uses the error color and requires a hold.
+
+## 020 · Clarify the scope of action labels
+
+Supersedes 019. The [recipe detail page](Design.md#action-buttons) uses labeled icons with matching outlines and tinted backgrounds. Both editors use the same icon controls. Keep deletion on the detail page only.
+
+## 021 · Use WebView history for Android Back
+
+The Android runtime already navigates WebView history. Store the destination, view, recipe ID and scroll position there to keep system navigation and in-app controls consistent. Selecting a destination replaces the menu entry. Rerolling replaces the current pick. Leaving the editor discards the draft. Keep recipe content out of history.

@@ -1,7 +1,6 @@
 [
   {
     "id": 1,
-    "first_use": [1, 2, 3, 2, 1],
     "name": "Spaghetti al limone",
     "minutes": 20,
     "cuisine": "Italienisch",
@@ -11,7 +10,6 @@
   },
   {
     "id": 2,
-    "first_use": [1, 1, 1, 1, 1, 1, 3],
     "name": "Spinatknödel",
     "minutes": 45,
     "cuisine": "Südtirolerisch",
@@ -21,7 +19,6 @@
   },
   {
     "id": 3,
-    "first_use": [1, 1, 1, 2, 3, 2],
     "name": "Rotes Thai-Curry",
     "minutes": 25,
     "cuisine": "Thailändisch",
@@ -31,7 +28,6 @@
   },
   {
     "id": 4,
-    "first_use": [2, 1, 2, 2, 1, 3],
     "name": "Pilzrisotto",
     "minutes": 35,
     "cuisine": "Italienisch",
@@ -41,7 +37,6 @@
   },
   {
     "id": 5,
-    "first_use": [3, 2, 1, 1, 1, 2],
     "name": "Shakshuka",
     "minutes": 30,
     "cuisine": "Nordafrikanisch",
